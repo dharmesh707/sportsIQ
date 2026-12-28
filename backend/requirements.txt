@@ -20,9 +20,16 @@ alembic
 psycopg[binary]
 
 # Badminton rule-based biomechanics detector
+# rtmlib pulls in both opencv-python and opencv-contrib-python; mediapipe also
+# requires opencv-contrib-python. Pin both OpenCV packages to the exact same
+# version (and numpy<2.3 to match opencv-contrib-python 4.12.0.88 metadata) so
+# they do not overwrite cv2 with mismatched major versions.
+rtmlib>=0.0.16
+onnxruntime>=1.18.0
 mediapipe>=0.10.33
-opencv-python>=4.10.0.84
-numpy>=1.26.4
+opencv-python==4.12.0.88
+opencv-contrib-python==4.12.0.88
+numpy>=2.0.0,<2.3.0
 matplotlib>=3.8.0
 
 # Dev / testing

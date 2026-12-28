@@ -5,10 +5,12 @@ FROM python:3.11-slim
 # Prevent Python from buffering logs and writing bytecode
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
+ENV POSE_BACKEND=rtmpose
+ENV XDG_CACHE_HOME=/opt/cache
 
 # Set the working directory inside the container
 WORKDIR /app
-RUN mkdir -p /app/data
+RUN mkdir -p /app/data /opt/cache
 
 # Install system libraries required by OpenCV and MediaPipe
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -22,6 +24,9 @@ COPY backend/requirements.txt ./requirements.txt
 
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r requirements.txt
+
+# Pre-download RTMPose lightweight (YOLOX-tiny + RTMPose-s) ONNX weights at build time
+RUN python -c "from rtmlib import Body; Body(mode='lightweight', to_openpose=False, backend='onnxruntime', device='cpu')"
 
 # Copy backend source code and pose model
 # Copy backend source code, analysis scripts, and pose model

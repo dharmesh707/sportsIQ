@@ -297,7 +297,7 @@ def test_analyze_uses_dominant_hand_wrist_for_contact_detection(monkeypatch, tmp
     monkeypatch.setattr(detector.cv2, "cvtColor", lambda frame, _code: frame)
     monkeypatch.setattr(detector, "mp", fake_mp)
 
-    result = detector.analyze(video_file, dominant_hand="left")
+    result = detector.analyze(video_file, dominant_hand="left", pose_backend="mediapipe")
     assert result["contact_frame"] == 4
     assert result["angles"]["shoulder_elevation"] == pytest.approx(90.0, abs=0.1)
     assert "hip_shoulder_separation" not in result["angles"]
