@@ -26,3 +26,7 @@ Thumbs.db
 # Editors
 .vscode/
 .idea/
+
+# Local clip downloads and pose outputs
+trimmed_clips/
+rtmpose_output/

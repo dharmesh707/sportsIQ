@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { color, space, type } from "@/theme/tokens";
+import { color, radius, space, type } from "@/theme/tokens";
 
 interface Props {
   title: string;
@@ -8,29 +8,32 @@ interface Props {
   action?: React.ReactNode;
 }
 
-// Empty states are an invitation to act, not an error screen (Sections 3, 4
-// of the contract: zero sessions still returns 200 with zeroed/empty fields).
 export function EmptyState({ title, body, action }: Props) {
   return (
     <View style={styles.wrap}>
       <View style={styles.mark} />
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.body}>{body}</Text>
-      {action}
+      {action ? <View style={{ marginTop: space.md }}>{action}</View> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   wrap: {
+    backgroundColor: color.glass,
+    borderWidth: 1,
+    borderColor: color.glassBorder,
+    borderTopColor: color.glassHighlight,
+    borderRadius: radius.lg,
     alignItems: "center",
     paddingVertical: space.xxl,
     paddingHorizontal: space.xl,
     gap: space.sm,
   },
   mark: {
-    width: 40,
-    height: 4,
+    width: 32,
+    height: 3,
     borderRadius: 2,
     backgroundColor: color.accent,
     marginBottom: space.sm,

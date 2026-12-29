@@ -1,11 +1,18 @@
 import React, { useState } from "react";
-import { Text, View, StyleSheet } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { AuthStackParamList } from "@/navigation/types";
-import { Screen, PrimaryButton, SecondaryButton, FieldLabel, TextField } from "@/components/Primitives";
+import {
+  Screen,
+  Card,
+  PrimaryButton,
+  SecondaryButton,
+  FieldLabel,
+  TextField,
+} from "@/components/Primitives";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { useAuth } from "@/context/AuthContext";
-import { color, space, type } from "@/theme/tokens";
+import { color, radius, space, type } from "@/theme/tokens";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Register">;
 
@@ -17,8 +24,6 @@ export default function RegisterScreen({ navigation }: Props) {
   const [submitting, setSubmitting] = useState(false);
 
   const mismatch = confirm.length > 0 && confirm !== password;
-  // Matches backend RegisterRequest validation exactly (app/schemas/auth.py):
-  // 8+ chars, mixed case, at least one digit. Keep in sync if that changes.
   const passwordStrongEnough =
     password.length >= 8 &&
     /[a-z]/.test(password) &&
@@ -41,16 +46,20 @@ export default function RegisterScreen({ navigation }: Props) {
   return (
     <Screen>
       <View style={styles.header}>
+        <View style={styles.brandMark}>
+          <View style={styles.brandDot} />
+          <Text style={styles.brandTag}>SPORTSIQ</Text>
+        </View>
         <Text style={styles.wordmark}>Create account</Text>
-        <Text style={styles.tagline}>One profile, every sport you train.</Text>
+        <Text style={styles.tagline}>Track every smash session against your own baseline.</Text>
       </View>
 
       {error ? <ErrorBanner message={error} /> : null}
       {mismatch ? <ErrorBanner message="Passwords don't match." /> : null}
 
-      <View style={styles.form}>
+      <Card strong delay={60} style={styles.form}>
         <View style={styles.field}>
-          <FieldLabel>Email</FieldLabel>
+          <FieldLabel>EMAIL</FieldLabel>
           <TextField
             value={email}
             onChangeText={setEmail}
@@ -61,7 +70,7 @@ export default function RegisterScreen({ navigation }: Props) {
           />
         </View>
         <View style={styles.field}>
-          <FieldLabel>Password</FieldLabel>
+          <FieldLabel>PASSWORD</FieldLabel>
           <TextField
             value={password}
             onChangeText={setPassword}
@@ -71,7 +80,7 @@ export default function RegisterScreen({ navigation }: Props) {
           />
         </View>
         <View style={styles.field}>
-          <FieldLabel>Confirm password</FieldLabel>
+          <FieldLabel>CONFIRM PASSWORD</FieldLabel>
           <TextField
             value={confirm}
             onChangeText={setConfirm}
@@ -79,17 +88,43 @@ export default function RegisterScreen({ navigation }: Props) {
             placeholder="••••••••"
           />
         </View>
-        <PrimaryButton label="Create account" onPress={onSubmit} loading={submitting} disabled={!canSubmit} />
-        <SecondaryButton label="I already have an account" onPress={() => navigation.navigate("Login")} />
-      </View>
+        <View style={{ marginTop: space.xs }}>
+          <PrimaryButton
+            label="Create account"
+            onPress={onSubmit}
+            loading={submitting}
+            disabled={!canSubmit}
+          />
+        </View>
+      </Card>
+
+      <SecondaryButton
+        label="I already have an account"
+        onPress={() => navigation.navigate("Login")}
+      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { alignItems: "center", marginTop: space.xxl, marginBottom: space.xl, gap: 6 },
-  wordmark: { ...type.h1, color: color.ink, textAlign: "center" },
-  tagline: { ...type.body, color: color.inkMuted, textAlign: "center" },
-  form: { gap: space.lg },
-  field: { gap: space.xs },
+  header: { marginTop: space.xl, marginBottom: space.sm, gap: space.sm },
+  brandMark: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    alignSelf: "flex-start",
+    backgroundColor: color.accentSoft,
+    borderWidth: 1,
+    borderColor: color.accentBorder,
+    borderRadius: radius.pill,
+    paddingVertical: 5,
+    paddingHorizontal: 12,
+    marginBottom: space.sm,
+  },
+  brandDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.accent },
+  brandTag: { ...type.label, color: color.accent },
+  wordmark: { ...type.hero, color: color.ink },
+  tagline: { ...type.body, color: color.inkMuted },
+  form: { gap: space.md + 2 },
+  field: { gap: space.xs + 2 },
 });

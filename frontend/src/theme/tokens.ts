@@ -1,55 +1,66 @@
 /**
- * SportsIQ design tokens.
+ * SportsIQ design tokens — WHOOP × Nike dark-gradient + subtle-glass direction.
  *
- * Direction: "line judge, not scoreboard." The product's entire premise is a
- * precise measurement layer sitting on top of imprecise human motion — a
- * court/field at dusk under floodlights, chalk lines, a single decisive
- * accent for "in" vs "out" style calls. Dark base (courts read better at
- * night in a demo hall), one court-line off-white for structure, a single
- * hot accent (line-in yellow-green, borrowed from tennis/badminton line
- * paint, not a generic AI-purple) for primary action + score. Per-sport
- * accents are desaturated relatives of real equipment/court colors, not a
- * rainbow picked for variety's sake.
+ * Obsidian carbon canvas, quiet radial depth, translucent frosted panels with
+ * crisp 1px specular borders, high-contrast Space Grotesk / Inter typography
+ * with tabular figures, and one restrained electric volt-mint accent reserved
+ * for primary actions, live state, and precision score arcs.
  */
 
 export const color = {
-  // Base
-  bg: "#0B1210", // near-black, faint green cast — turf at night
-  bgElevated: "#121D19", // card surface, one step up
-  bgElevated2: "#1A2621", // second elevation (modals, active rows)
-  line: "#2A3A34", // hairline dividers, borrowed from court-line grey-green
+  // Obsidian base & atmospheric gradient stops
+  bg: "#07090C",
+  bgMid: "#0B1016",
+  bgGlow: "#11221B", // restrained emerald-carbon atmospheric cast
+  bgElevated: "#0E1319",
+  bgElevated2: "#151C24",
 
-  // Text
-  ink: "#EDF4F0", // primary text — chalk white, not pure #FFF
-  inkMuted: "#9DB0A8", // secondary text
-  inkFaint: "#5C6E67", // tertiary / placeholder
+  // Subtle glass surfaces
+  glass: "rgba(255, 255, 255, 0.045)",
+  glassStrong: "rgba(255, 255, 255, 0.075)",
+  glassHighlight: "rgba(255, 255, 255, 0.14)",
+  glassBorder: "rgba(255, 255, 255, 0.09)",
+  glassDark: "rgba(10, 14, 19, 0.88)",
+  line: "rgba(255, 255, 255, 0.09)",
+  lineStrong: "rgba(255, 255, 255, 0.16)",
 
-  // Primary accent — "line-in" yellow-green (court line paint)
-  accent: "#C6FF3D",
-  accentDim: "#8FBF2A",
-  accentInk: "#0B1210", // text placed on top of accent
+  // Ink hierarchy
+  ink: "#F4F7F6",
+  inkMuted: "#95A0AC",
+  inkFaint: "#5B6673",
 
-  // Semantic (hard fault / soft deviation / positive — Freedom-to-Play)
-  hardFault: "#FF5D5D", // called out, not negotiable
-  softFault: "#F5B942", // logged, not penalized
-  positive: "#4ADE80", // strength / improving
+  // Signature accent — restrained volt-mint
+  accent: "#B8FF3C",
+  accentMint: "#22E58B",
+  accentDim: "#7FB825",
+  accentSoft: "rgba(184, 255, 60, 0.12)",
+  accentBorder: "rgba(184, 255, 60, 0.30)",
+  accentInk: "#07090C",
 
-  // Status backgrounds (10% alpha equivalents, precomputed for RN)
-  hardFaultBg: "#3A1B1B",
-  softFaultBg: "#3A2E14",
-  positiveBg: "#123222",
+  // Semantic (Freedom-to-Play)
+  hardFault: "#FF4D5E",
+  softFault: "#F5B942",
+  positive: "#22E58B",
+
+  // Status tinted glass backgrounds
+  hardFaultBg: "rgba(255, 77, 94, 0.12)",
+  hardFaultBorder: "rgba(255, 77, 94, 0.32)",
+  softFaultBg: "rgba(245, 185, 66, 0.11)",
+  softFaultBorder: "rgba(245, 185, 66, 0.30)",
+  positiveBg: "rgba(34, 229, 139, 0.11)",
+  positiveBorder: "rgba(34, 229, 139, 0.28)",
 } as const;
 
-// Per-sport identity — desaturated, real-material colors, not a rainbow.
+// Kept keyed by the locked API SportType enum so History/Detail never crash on legacy rows.
 export const sportAccent: Record<
   "badminton" | "tennis" | "table_tennis" | "cricket_bowling" | "archery",
   { accent: string; bg: string; label: string }
 > = {
-  badminton: { accent: "#F2C879", bg: "#2A2418", label: "Badminton" }, // shuttle-cork cream
-  tennis: { accent: "#C6FF3D", bg: "#1F2A18", label: "Tennis" }, // ball fuzz yellow-green
-  table_tennis: { accent: "#FF8A5C", bg: "#2A1E18", label: "Table Tennis" }, // orange ball
-  cricket_bowling: { accent: "#DCEBFF", bg: "#1A222A", label: "Cricket Bowling" }, // red-ball leather / whites
-  archery: { accent: "#E0A94A", bg: "#2A2015", label: "Archery" }, // gold target ring
+  badminton: { accent: "#B8FF3C", bg: "rgba(184, 255, 60, 0.10)", label: "Badminton" },
+  tennis: { accent: "#8CE063", bg: "rgba(140, 224, 99, 0.10)", label: "Tennis" },
+  table_tennis: { accent: "#FF8A5C", bg: "rgba(255, 138, 92, 0.10)", label: "Table Tennis" },
+  cricket_bowling: { accent: "#9DC5FF", bg: "rgba(157, 197, 255, 0.10)", label: "Cricket Bowling" },
+  archery: { accent: "#E8B85B", bg: "rgba(232, 184, 91, 0.10)", label: "Archery" },
 };
 
 export const trendColor: Record<
@@ -69,7 +80,7 @@ export const trendLabel: Record<
   improving: "Improving",
   stable: "Stable",
   declining: "Declining",
-  insufficient_data: "Not enough data yet",
+  insufficient_data: "Building baseline",
 };
 
 export const space = {
@@ -78,19 +89,17 @@ export const space = {
   md: 12,
   lg: 20,
   xl: 28,
-  xxl: 40,
+  xxl: 44,
 } as const;
 
 export const radius = {
-  sm: 8,
-  md: 14,
-  lg: 22,
+  sm: 10,
+  md: 16,
+  lg: 24,
+  xl: 30,
   pill: 999,
 } as const;
 
-// Type scale. Display face: Space Grotesk (geometric, slightly mechanical —
-// reads as instrumentation, not editorial). Body/data face: Inter, tabular
-// figures for score readouts.
 export const font = {
   display: "SpaceGrotesk_700Bold",
   displayMedium: "SpaceGrotesk_500Medium",
@@ -99,14 +108,30 @@ export const font = {
   bodySemibold: "Inter_600SemiBold",
 } as const;
 
+const tabular: ("tabular-nums")[] = ["tabular-nums"];
+
 export const type = {
-  h1: { fontFamily: font.display, fontSize: 30, lineHeight: 36 },
-  h2: { fontFamily: font.display, fontSize: 22, lineHeight: 28 },
-  h3: { fontFamily: font.displayMedium, fontSize: 17, lineHeight: 22 },
-  scoreHuge: { fontFamily: font.display, fontSize: 56, lineHeight: 60 },
-  body: { fontFamily: font.body, fontSize: 15, lineHeight: 21 },
-  bodyMedium: { fontFamily: font.bodyMedium, fontSize: 15, lineHeight: 21 },
+  hero: { fontFamily: font.display, fontSize: 36, lineHeight: 40, letterSpacing: -1.1 },
+  h1: { fontFamily: font.display, fontSize: 30, lineHeight: 35, letterSpacing: -0.8 },
+  h2: { fontFamily: font.display, fontSize: 22, lineHeight: 27, letterSpacing: -0.4 },
+  h3: { fontFamily: font.displayMedium, fontSize: 17, lineHeight: 22, letterSpacing: -0.2 },
+  scoreHuge: {
+    fontFamily: font.display,
+    fontSize: 58,
+    lineHeight: 62,
+    letterSpacing: -2,
+    fontVariant: tabular,
+  },
+  statLarge: {
+    fontFamily: font.display,
+    fontSize: 28,
+    lineHeight: 32,
+    letterSpacing: -0.8,
+    fontVariant: tabular,
+  },
+  body: { fontFamily: font.body, fontSize: 15, lineHeight: 22 },
+  bodyMedium: { fontFamily: font.bodyMedium, fontSize: 15, lineHeight: 22 },
   small: { fontFamily: font.body, fontSize: 13, lineHeight: 18 },
   smallMedium: { fontFamily: font.bodyMedium, fontSize: 13, lineHeight: 18 },
-  label: { fontFamily: font.bodySemibold, fontSize: 11, lineHeight: 14, letterSpacing: 1.2 },
-} as const;
+  label: { fontFamily: font.bodySemibold, fontSize: 10, lineHeight: 14, letterSpacing: 1.4 },
+};

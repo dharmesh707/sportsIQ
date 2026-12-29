@@ -7,9 +7,6 @@ import {
   DashboardResponse,
   ProgressResponse,
   ProgressRange,
-  HealthSummary,
-  HealthSyncPayload,
-  NutritionPlanResponse,
   SportType,
   User,
 } from "./types";
@@ -134,20 +131,5 @@ export const api = {
   progress: (sportType: SportType, range: ProgressRange = "30d") =>
     request<ProgressResponse>(
       `/progress?sportType=${encodeURIComponent(sportType)}&range=${range}`
-    ),
-
-  // ---- Health / wearable (Section 4, optional enrichment) ----
-  syncHealthData: (payload: HealthSyncPayload) =>
-    request<{ ok: true }>("/health-data/sync", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-
-  healthSummary: () => request<HealthSummary>("/health-data/summary"),
-
-  // ---- Nutrition (Section 5, optional enrichment) ----
-  nutritionPlan: (sportType: SportType) =>
-    request<NutritionPlanResponse>(
-      `/nutrition/plan?sportType=${encodeURIComponent(sportType)}`
     ),
 };

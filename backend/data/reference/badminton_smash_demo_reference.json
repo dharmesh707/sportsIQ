@@ -1,0 +1,134 @@
+{
+  "label": "demonstration reference",
+  "disclaimer": "NOT a pro average. Built from a single permitted demo smash rep (independent_reps = 1) using RTMPose lightweight on CPU. Tolerances are documented engineering heuristics for demonstration only, not statistically derived ranges.",
+  "pose_backend": "rtmpose",
+  "pose_model": "rtmlib Body (mode=lightweight, backend=onnxruntime, device=cpu, to_openpose=False)",
+  "dominant_hand": "right",
+  "source": {
+    "url": "https://www.youtube.com/watch?v=imqpIzlBXW0",
+    "permitted": true,
+    "clips_inspected": [
+      {
+        "clip": "clip_01_mobilesport_rep1.mp4",
+        "speed": "real-time (50 fps)",
+        "ground_truth_contact_frame": 109,
+        "counted_as_independent": true,
+        "role": "primary anchor (note: shuttle has just left racket strings by ~1 racket-head width)",
+        "angles_deg": {
+          "elbow_angle": 176.3,
+          "shoulder_elevation": 51.7,
+          "knee_angle": 178.7,
+          "torso_inclination": 15.7
+        },
+        "dominant_joint_confidence": {
+          "right_shoulder": 0.709,
+          "right_elbow": 0.646,
+          "right_wrist": 0.713,
+          "right_hip": 0.875,
+          "right_knee": 0.912,
+          "right_ankle": 1.071
+        }
+      },
+      {
+        "clip": "clip_02_mobilesport_rep2.mp4",
+        "speed": "real-time (50 fps)",
+        "ground_truth_contact_frame": 141,
+        "counted_as_independent": false,
+        "role": "duplicate of clip_01 frame 109 (mean pixel diff 1.8/255; 1.95/255 excluding top HUD banner)",
+        "angles_deg": {
+          "elbow_angle": 168.9,
+          "shoulder_elevation": 54.0,
+          "knee_angle": 178.8,
+          "torso_inclination": 17.3
+        },
+        "dominant_joint_confidence": {
+          "right_shoulder": 0.699,
+          "right_elbow": 0.65,
+          "right_wrist": 0.73,
+          "right_hip": 0.866,
+          "right_knee": 0.915,
+          "right_ankle": 1.07
+        }
+      },
+      {
+        "clip": "clip_03_mobilesport_rep3_slowmo.mp4",
+        "speed": "slow-motion (50 fps playback)",
+        "ground_truth_contact_frames": [219, 220],
+        "counted_as_independent": false,
+        "role": "slow-motion replay of the same swing; shuttle visible on strings at frames 219-220",
+        "angles_deg_per_frame": {
+          "219": {
+            "elbow_angle": 176.7,
+            "shoulder_elevation": 63.8,
+            "knee_angle": 177.4,
+            "torso_inclination": 16.3
+          },
+          "220": {
+            "elbow_angle": 176.1,
+            "shoulder_elevation": 62.1,
+            "knee_angle": 176.1,
+            "torso_inclination": 15.0
+          }
+        },
+        "dominant_joint_confidence_per_frame": {
+          "219": {
+            "right_shoulder": 0.734,
+            "right_elbow": 0.705,
+            "right_wrist": 0.829,
+            "right_hip": 0.855,
+            "right_knee": 0.936,
+            "right_ankle": 1.043
+          },
+          "220": {
+            "right_shoulder": 0.743,
+            "right_elbow": 0.7,
+            "right_wrist": 0.788,
+            "right_hip": 0.887,
+            "right_knee": 0.934,
+            "right_ankle": 1.061
+          }
+        }
+      }
+    ],
+    "independent_reps": 1
+  },
+  "tolerance_policy": {
+    "method": "Fixed heuristic margin around the single independent real-time anchor (clip_01 frame 109), clamped to valid anatomical bounds where applicable. Margins are widened enough to absorb frame-timing drift between real-time frame 109 and slow-motion on-strings frames 219-220 (shoulder_elevation shifted by ~11.3 deg between post-contact and on-strings) plus typical 2D keypoint jitter.",
+    "margins_deg": {
+      "elbow_angle": 15.0,
+      "shoulder_elevation": 15.0,
+      "knee_angle": 15.0,
+      "torso_inclination": 10.0
+    }
+  },
+  "angles": {
+    "elbow_angle": {
+      "center": 176.3,
+      "tolerance": 15.0,
+      "low": 161.3,
+      "high": 180.0,
+      "unit": "degrees"
+    },
+    "shoulder_elevation": {
+      "center": 51.7,
+      "tolerance": 15.0,
+      "low": 36.7,
+      "high": 66.7,
+      "unit": "degrees"
+    },
+    "knee_angle": {
+      "center": 178.7,
+      "tolerance": 15.0,
+      "low": 163.7,
+      "high": 180.0,
+      "unit": "degrees"
+    },
+    "torso_inclination": {
+      "center": 15.7,
+      "tolerance": 10.0,
+      "low": 5.7,
+      "high": 25.7,
+      "unit": "degrees"
+    }
+  }
+}
