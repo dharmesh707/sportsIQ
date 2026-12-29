@@ -1,0 +1,19 @@
+[
+  {
+    "clip": "f0724262-de53-46ba-88dc-3fed18758ee1.mp4",
+    "video": "data\\validation\\f0724262-de53-46ba-88dc-3fed18758ee1.mp4",
+    "backend": "mediapipe",
+    "frames": 159,
+    "detected_frames": 104,
+    "detection_rate": 0.6541,
+    "contact_frame": 122,
+    "wrist_confidence_at_contact": 0.2467,
+    "mean_wrist_confidence_near_contact": 0.2075,
+    "seconds_per_clip": 7.08,
+    "init_seconds": 0.276,
+    "angles": null,
+    "contact_error": "Insufficient pose detection: low joint confidence at contact frame 122 (min 0.30): right_elbow=0.17, right_wrist=0.25",
+    "overlay_video": "data\\benchmark\\pose_compare_check\\f0724262-de53-46ba-88dc-3fed18758ee1\\mediapipe_overlay.mp4",
+    "contact_frame_image": "data\\benchmark\\pose_compare_check\\f0724262-de53-46ba-88dc-3fed18758ee1\\mediapipe_contact_frame_122.png"
+  }
+]

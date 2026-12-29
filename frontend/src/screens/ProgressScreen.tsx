@@ -2,13 +2,12 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Dimensions, Pressable, StyleSheet, Text, View } from "react-native";
 import { VictoryChart, VictoryLine, VictoryAxis, VictoryScatter } from "victory-native";
 import { api } from "@/api/client";
-import { ApiError, ProgressRange, ProgressResponse, SportType } from "@/api/types";
+import { ApiError, ProgressRange, ProgressResponse } from "@/api/types";
 import { Screen, Card, SectionLabel } from "@/components/Primitives";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { EmptyState } from "@/components/EmptyState";
 import { LoadingState } from "@/components/LoadingState";
 import { color, radius, space, type } from "@/theme/tokens";
-import { SPORT_OPTIONS, getSportMeta } from "@/utils/sportMeta";
 import { formatDateShort, formatFaultCode, formatPercent } from "@/utils/format";
 
 const RANGES: { value: ProgressRange; label: string }[] = [
@@ -18,10 +17,9 @@ const RANGES: { value: ProgressRange; label: string }[] = [
   { value: "all", label: "ALL" },
 ];
 
-const CHART_WIDTH = Dimensions.get("window").width - space.lg * 2 - space.lg * 2;
+const CHART_WIDTH = Dimensions.get("window").width - space.lg * 4;
 
 export default function ProgressScreen() {
-  const [sportType, setSportType] = useState<SportType>("badminton");
   const [range, setRange] = useState<ProgressRange>("30d");
   const [data, setData] = useState<ProgressResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -31,41 +29,26 @@ export default function ProgressScreen() {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.progress(sportType, range);
+      const res = await api.progress("badminton", range);
       setData(res);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Couldn't load progress.");
     } finally {
       setLoading(false);
     }
-  }, [sportType, range]);
+  }, [range]);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  const meta = getSportMeta(sportType);
   const hasData = (data?.dataPoints.length ?? 0) > 0;
 
   return (
     <Screen>
-      <Text style={styles.title}>Progress</Text>
-
-      <View>
-        <SectionLabel>SPORT</SectionLabel>
-        <View style={styles.chipRow}>
-          {SPORT_OPTIONS.map((opt) => (
-            <Pressable
-              key={opt.value}
-              onPress={() => setSportType(opt.value)}
-              style={[styles.chip, sportType === opt.value && styles.chipActive]}
-            >
-              <Text style={[styles.chipText, sportType === opt.value && styles.chipTextActive]}>
-                {opt.label}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
+      <View style={styles.header}>
+        <Text style={styles.kicker}>BADMINTON · TRENDS</Text>
+        <Text style={styles.title}>Progress</Text>
       </View>
 
       <View style={styles.rangeRow}>
@@ -73,9 +56,9 @@ export default function ProgressScreen() {
           <Pressable
             key={r.value}
             onPress={() => setRange(r.value)}
-            style={[styles.rangeChip, range === r.value && { backgroundColor: meta.accent }]}
+            style={[styles.rangeChip, range === r.value && styles.rangeChipActive]}
           >
-            <Text style={[styles.rangeChipText, range === r.value && { color: color.bg }]}>
+            <Text style={[styles.rangeChipText, range === r.value && styles.rangeChipTextActive]}>
               {r.label}
             </Text>
           </Pressable>
@@ -83,24 +66,23 @@ export default function ProgressScreen() {
       </View>
 
       {loading ? (
-        <LoadingState label="Loading progress…" />
+        <LoadingState label="Computing trend…" />
       ) : error ? (
         <ErrorBanner message={error} onRetry={load} />
       ) : !data || !hasData ? (
         <EmptyState
-          title="No data for this sport yet"
-          body="A sport you haven't tried is a valid empty state, not an error — analyze a clip to start a baseline."
+          title="No trend data yet"
+          body="Analyze a few badminton smashes and your score trajectory will appear here."
         />
       ) : (
         <>
-          <Card style={styles.baselineCard}>
+          <Card strong delay={40} style={styles.baselineCard}>
             <View style={styles.baselineRow}>
               <View style={styles.baselineStat}>
                 <Text style={styles.baselineValue}>{Math.round(data.baseline.initialScore)}</Text>
                 <Text style={styles.baselineLabel}>BASELINE</Text>
               </View>
-              <View style={styles.arrowWrap}>
-                <Text style={[styles.arrow, { color: meta.accent }]}>→</Text>
+              <View style={styles.deltaPill}>
                 <Text
                   style={[
                     styles.percentChange,
@@ -111,22 +93,25 @@ export default function ProgressScreen() {
                 </Text>
               </View>
               <View style={styles.baselineStat}>
-                <Text style={[styles.baselineValue, { color: meta.accent }]}>
+                <Text style={[styles.baselineValue, { color: color.accent }]}>
                   {Math.round(data.baseline.currentScore)}
                 </Text>
                 <Text style={styles.baselineLabel}>CURRENT</Text>
               </View>
             </View>
             <Text style={styles.baselineNote}>
-              Measured against your own {formatDateShort(data.baseline.establishedAt)} baseline —
-              never against other players.
+              Measured against your {formatDateShort(data.baseline.establishedAt)} baseline.
             </Text>
           </Card>
 
           <View>
-            <SectionLabel>SCORE OVER TIME</SectionLabel>
-            <Card>
-              <VictoryChart width={CHART_WIDTH} height={200} padding={{ top: 16, bottom: 32, left: 40, right: 16 }}>
+            <SectionLabel>SCORE TRAJECTORY</SectionLabel>
+            <Card delay={90} style={styles.chartCard}>
+              <VictoryChart
+                width={CHART_WIDTH}
+                height={210}
+                padding={{ top: 18, bottom: 32, left: 38, right: 16 }}
+              >
                 <VictoryAxis
                   tickFormat={(t: number) => formatDateShort(data.dataPoints[t]?.date ?? "")}
                   style={{
@@ -138,19 +123,20 @@ export default function ProgressScreen() {
                 <VictoryAxis
                   dependentAxis
                   style={{
-                    axis: { stroke: color.line },
+                    axis: { stroke: "transparent" },
                     tickLabels: { fill: color.inkFaint, fontSize: 9 },
-                    grid: { stroke: color.line, strokeDasharray: "2,4" },
+                    grid: { stroke: "rgba(255,255,255,0.06)", strokeDasharray: "3,5" },
                   }}
                 />
                 <VictoryLine
                   data={data.dataPoints.map((d, i) => ({ x: i, y: d.score }))}
-                  style={{ data: { stroke: meta.accent, strokeWidth: 2.5 } }}
+                  interpolation="monotoneX"
+                  style={{ data: { stroke: color.accent, strokeWidth: 2.5 } }}
                 />
                 <VictoryScatter
                   data={data.dataPoints.map((d, i) => ({ x: i, y: d.score }))}
                   size={4}
-                  style={{ data: { fill: meta.accent } }}
+                  style={{ data: { fill: color.accent, stroke: color.bg, strokeWidth: 1.5 } }}
                 />
               </VictoryChart>
             </Card>
@@ -158,7 +144,7 @@ export default function ProgressScreen() {
 
           {data.faultTrends.length > 0 && (
             <View>
-              <SectionLabel>FAULT TRENDS</SectionLabel>
+              <SectionLabel>FAULT FREQUENCY</SectionLabel>
               <View style={{ gap: space.sm }}>
                 {data.faultTrends.map((ft, i) => {
                   const total = ft.occurrences.reduce((s, o) => s + o.count, 0);
@@ -169,9 +155,10 @@ export default function ProgressScreen() {
                       <View style={{ flex: 1 }}>
                         <Text style={styles.faultTrendCode}>{formatFaultCode(ft.faultCode)}</Text>
                         <Text style={styles.faultTrendMeta}>
-                          {total} occurrence{total === 1 ? "" : "s"} over this range
+                          {total} occurrence{total === 1 ? "" : "s"} in range
                         </Text>
                       </View>
+                      <Text style={[styles.faultTotal, { color: accentColor }]}>{total}</Text>
                     </Card>
                   );
                 })}
@@ -185,32 +172,42 @@ export default function ProgressScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { ...type.h1, color: color.ink },
-  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
-  chip: {
+  header: { gap: 4 },
+  kicker: { ...type.label, color: color.accent },
+  title: { ...type.hero, color: color.ink },
+  rangeRow: {
+    flexDirection: "row",
+    gap: 4,
+    backgroundColor: color.glass,
     borderWidth: 1,
-    borderColor: color.line,
+    borderColor: color.glassBorder,
     borderRadius: radius.pill,
-    paddingVertical: space.sm,
-    paddingHorizontal: space.md,
+    padding: 4,
+    alignSelf: "flex-start",
   },
-  chipActive: { backgroundColor: color.accent, borderColor: color.accent },
-  chipText: { ...type.smallMedium, color: color.inkMuted },
-  chipTextActive: { color: color.accentInk },
-  rangeRow: { flexDirection: "row", gap: space.xs, backgroundColor: color.bgElevated2, borderRadius: radius.pill, padding: 4, alignSelf: "flex-start" },
-  rangeChip: { paddingVertical: 6, paddingHorizontal: space.md, borderRadius: radius.pill },
-  rangeChipText: { ...type.smallMedium, color: color.inkMuted },
+  rangeChip: { paddingVertical: 7, paddingHorizontal: space.md + 2, borderRadius: radius.pill },
+  rangeChipActive: { backgroundColor: color.accent },
+  rangeChipText: { ...type.smallMedium, color: color.inkMuted, fontVariant: ["tabular-nums"] },
+  rangeChipTextActive: { color: color.accentInk, fontWeight: "700" as const },
   baselineCard: { gap: space.md },
   baselineRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  baselineStat: { alignItems: "center", gap: 2 },
-  baselineValue: { ...type.h1, color: color.ink },
+  baselineStat: { alignItems: "center", gap: 4 },
+  baselineValue: { ...type.statLarge, color: color.ink },
   baselineLabel: { ...type.label, color: color.inkFaint },
-  arrowWrap: { alignItems: "center", gap: 2 },
-  arrow: { fontSize: 22 },
-  percentChange: { ...type.smallMedium },
+  deltaPill: {
+    backgroundColor: color.glassStrong,
+    borderWidth: 1,
+    borderColor: color.glassBorder,
+    borderRadius: radius.pill,
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+  },
+  percentChange: { ...type.smallMedium, fontVariant: ["tabular-nums"], fontWeight: "700" as const },
   baselineNote: { ...type.small, color: color.inkFaint, textAlign: "center" },
+  chartCard: { paddingHorizontal: space.sm, alignItems: "center" },
   faultTrendRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
   faultTrendDot: { width: 8, height: 8, borderRadius: 4 },
   faultTrendCode: { ...type.bodyMedium, color: color.ink },
   faultTrendMeta: { ...type.small, color: color.inkFaint },
+  faultTotal: { ...type.h3, fontVariant: ["tabular-nums"] },
 });

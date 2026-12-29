@@ -10,13 +10,11 @@ export type MainTabParamList = {
   AnalyzeTab: undefined;
   HistoryTab: undefined;
   ProgressTab: undefined;
-  TrainTab: undefined;
   ProfileTab: undefined;
 };
 
 export type RootStackParamList = {
   Main: undefined;
-  AnalysisResultScreen: { analysisId?: string; inline?: boolean };
   AnalysisDetail: { analysisId: string };
 };
 

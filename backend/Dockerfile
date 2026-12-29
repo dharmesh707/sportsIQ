@@ -31,6 +31,7 @@ RUN python -c "from rtmlib import Body; Body(mode='lightweight', to_openpose=Fal
 # Copy backend source code and pose model
 # Copy backend source code, analysis scripts, and pose model
 COPY backend/app ./app
+COPY backend/data/reference ./data/reference
 COPY backend/models ./models
 COPY backend/scripts ./scripts
 

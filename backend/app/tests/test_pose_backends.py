@@ -205,12 +205,13 @@ def test_analyze_fails_clearly_on_low_confidence_at_contact(monkeypatch, tmp_pat
     width, height = 1280, 720
     frames = [np.zeros((height, width, 3), dtype=np.uint8) for _ in range(6)]
     outputs = []
-    for idx, wy in enumerate([500.0, 500.0, 500.0, 200.0, 200.0, 200.0]):
+    for idx, wy in enumerate([500.0, 500.0, 500.0, 180.0, 200.0, 200.0]):
         person = _full_side_joints(640.0, wrist_y=wy, conf=0.9, scale=0.7)
         if idx == 3:
-            # Make required dominant-side wrist & elbow low confidence at contact frame.
-            person["right_wrist"] = (person["right_wrist"][0], wy, 0.12)
+            # Wrist is confident enough to select frame 3 as overhead contact,
+            # while elbow and knee are low confidence so angle calculation must fail clearly.
             person["right_elbow"] = (person["right_elbow"][0], person["right_elbow"][1], 0.25)
+            person["right_knee"] = (person["right_knee"][0], person["right_knee"][1], 0.12)
             # Non-dominant wrist can be 0 without causing an error when right is checked.
             person["left_wrist"] = (person["left_wrist"][0], wy, 0.05)
         outputs.append(_coco_array([person]))

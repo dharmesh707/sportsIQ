@@ -1,6 +1,7 @@
 """Rule-based badminton biomechanics analysis for a local video file."""
 
 from dataclasses import dataclass
+import json
 import math
 import os
 from pathlib import Path
@@ -17,6 +18,10 @@ except ImportError:
 
 
 MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "pose_landmarker_full.task"
+REFERENCE_PATH = (
+    Path(__file__).resolve().parents[1] / "data" / "reference" / "badminton_smash_demo_reference.json"
+)
+DEFAULT_TEMPLATE_NAME = "demo_reference"
 DEFAULT_POSE_BACKEND = "rtmpose"
 VALID_POSE_BACKENDS = ("rtmpose", "mediapipe")
 DEFAULT_MIN_JOINT_CONFIDENCE = 0.3
@@ -64,20 +69,66 @@ _COCO_LANDMARKS = {
     "left_ankle": 15,
     "right_ankle": 16,
 }
-_TEMPLATES = {
-    "viktor_axelsen": {
-        "elbow_angle": 165,
-        "shoulder_elevation": 25,
-        "knee_angle": 160,
-        "torso_inclination": 12,
-    },
-    "kento_momota": {
-        "elbow_angle": 160,
-        "shoulder_elevation": 20,
-        "knee_angle": 155,
-        "torso_inclination": 10,
-    },
+_FAULT_ADVICE = {
+    ("elbow_angle", "low"): (
+        "LOW_ELBOW_EXTENSION",
+        "Extend the hitting arm higher so the elbow approaches straight alignment at contact.",
+    ),
+    ("elbow_angle", "high"): (
+        "HIGH_ELBOW_EXTENSION",
+        "Avoid hyperextending the elbow at contact; keep a controlled snap through the shuttle.",
+    ),
+    ("shoulder_elevation", "low"): (
+        "LOW_ARM_ELEVATION",
+        "Contact the shuttle higher in front of your body by raising the hitting arm earlier.",
+    ),
+    ("shoulder_elevation", "high"): (
+        "HIGH_ARM_ELEVATION",
+        "Meet the shuttle slightly further in front so you hit downward instead of behind your head.",
+    ),
+    ("knee_angle", "low"): (
+        "LOW_KNEE_EXTENSION",
+        "Drive up through the legs toward contact instead of staying collapsed in the knee.",
+    ),
+    ("knee_angle", "high"): (
+        "HIGH_KNEE_EXTENSION",
+        "Maintain slight athletic knee readiness before and through impact.",
+    ),
+    ("torso_inclination", "low"): (
+        "LOW_TORSO_LEAN",
+        "Allow a slight controlled forward lean into the smash to transfer body weight.",
+    ),
+    ("torso_inclination", "high"): (
+        "HIGH_TORSO_LEAN",
+        "Keep your torso more balanced upright at contact to avoid falling off axis.",
+    ),
 }
+_ANGLE_LABELS = {
+    "elbow_angle": "Elbow angle",
+    "shoulder_elevation": "Arm elevation",
+    "knee_angle": "Knee angle",
+    "torso_inclination": "Torso lean",
+}
+
+
+def load_demo_reference(path: Path = REFERENCE_PATH) -> dict[str, Any]:
+    """Load the measured demonstration reference ranges from JSON."""
+    if not path.exists():
+        raise FileNotFoundError(f"Demonstration reference not found: {path}")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _load_templates() -> dict[str, dict[str, float]]:
+    reference = load_demo_reference()
+    return {
+        DEFAULT_TEMPLATE_NAME: {
+            angle_name: float(spec["center"])
+            for angle_name, spec in reference["angles"].items()
+        }
+    }
+
+
+_TEMPLATES = _load_templates()
 
 _RTMPOSE_BODY: Any = None
 
@@ -348,18 +399,109 @@ def _frame_angles(
 def detect_contact_index(
     poses: list[tuple[int, dict[str, JointPoint], int, int]],
     dominant_hand: str = "right",
+    min_wrist_confidence: float = DEFAULT_MIN_JOINT_CONFIDENCE,
 ) -> tuple[int, float]:
-    """Return (index_in_poses, peak_normalized_wrist_speed) using wrist_y / frame_height."""
+    """Return (index_in_poses, local_peak_wrist_speed) using normalized wrist coordinates.
+
+    Prefers the highest confident dominant-wrist frame while overhead
+    (wrist.y < shoulder.y), which avoids pre-swing preparation spikes and
+    video wipe transitions. Falls back to peak vertical wrist speed when the
+    wrist is never confidently observed above the shoulder.
+    """
     side = _validate_dominant_hand(dominant_hand)
     wrist_name = f"{side}_wrist"
-    wrist_y_norm = [
-        float(joints[wrist_name].y) / frame_height
-        for _frame_idx, joints, _frame_width, frame_height in poses
-    ]
+    shoulder_name = f"{side}_shoulder"
+    wrist_y_norm = np.array(
+        [
+            float(joints[wrist_name].y) / frame_height
+            for _frame_idx, joints, _frame_width, frame_height in poses
+        ],
+        dtype=float,
+    )
     velocity = np.abs(np.diff(wrist_y_norm))
-    if len(velocity) == 0:
+
+    overhead_candidates = [
+        idx
+        for idx, (_frame_idx, joints, _frame_width, _frame_height) in enumerate(poses)
+        if joints[wrist_name].confidence >= min_wrist_confidence
+        and joints[wrist_name].y < joints[shoulder_name].y
+    ]
+    if overhead_candidates:
+        contact_index = min(overhead_candidates, key=lambda idx: wrist_y_norm[idx])
+    elif len(velocity) > 0:
+        contact_index = int(np.argmax(velocity) + 1)
+    else:
         return 0, 0.0
-    return int(np.argmax(velocity) + 1), float(velocity.max())
+
+    # Measure peak speed in a local window around contact so distant cuts/wipes don't skew shot_type.
+    start = max(0, contact_index - 2)
+    end = min(len(velocity), contact_index + 5)
+    local_velocity = velocity[start:end] if end > start else velocity
+    wrist_peak = float(local_velocity.max()) if len(local_velocity) else 0.0
+    return contact_index, wrist_peak
+
+
+def evaluate_faults(
+    angles: dict[str, float],
+    contact_frame: int,
+    reference: dict[str, Any],
+) -> tuple[list[dict[str, Any]], list[str], list[str], float]:
+    """Compare contact angles against reference [low, high] bounds.
+
+    Returns (faults, strengths, recommendations, score).
+    """
+    label = reference.get("label", "demonstration reference")
+    rep_count = reference.get("source", {}).get("independent_reps", 1)
+    reference_source = f"{label} (N={rep_count}, heuristic tolerance)"
+
+    faults: list[dict[str, Any]] = []
+    strengths: list[str] = []
+    recommendations: list[str] = []
+    outside_penalties: list[float] = []
+
+    for angle_name, spec in reference["angles"].items():
+        value = float(angles[angle_name])
+        low = float(spec["low"])
+        high = float(spec["high"])
+        pretty = _ANGLE_LABELS.get(angle_name, angle_name.replace("_", " ").capitalize())
+
+        if value < low:
+            direction = "low"
+            delta = low - value
+            relation = "below"
+        elif value > high:
+            direction = "high"
+            delta = value - high
+            relation = "above"
+        else:
+            outside_penalties.append(0.0)
+            strengths.append(
+                f"{pretty} at contact ({value:.1f}°) is within the {label} range ({low:.1f}°–{high:.1f}°)."
+            )
+            continue
+
+        outside_penalties.append(delta)
+        fault_code, advice = _FAULT_ADVICE[(angle_name, direction)]
+        faults.append(
+            {
+                "fault_code": fault_code,
+                "type": "soft",
+                "description": (
+                    f"{pretty} at contact was {value:.1f}° ({relation} {label} {low:.1f}°–{high:.1f}°)."
+                ),
+                "frame": contact_frame,
+                "reference_source": reference_source,
+            }
+        )
+        recommendations.append(advice)
+
+    if not recommendations:
+        recommendations.append(
+            f"All measured angles fell within the {label} range; keep consistent overhead contact."
+        )
+    avg_outside = sum(outside_penalties) / len(outside_penalties) if outside_penalties else 0.0
+    score = max(0.0, min(100.0, 100.0 - avg_outside * 2.0))
+    return faults, strengths, recommendations, score
 
 
 def _check_contact_confidence(
@@ -501,7 +643,7 @@ def detect_video_poses(
 
 def analyze(
     video_path: str | Path,
-    template_name: str = "viktor_axelsen",
+    template_name: str = DEFAULT_TEMPLATE_NAME,
     dominant_hand: str = "right",
     pose_backend: str | None = None,
     min_joint_confidence: float = DEFAULT_MIN_JOINT_CONFIDENCE,
@@ -510,6 +652,7 @@ def analyze(
     if template_name not in _TEMPLATES:
         raise ValueError(f"Unknown template: {template_name}")
     side = _validate_dominant_hand(dominant_hand)
+    reference = load_demo_reference()
     detection = detect_video_poses(video_path, pose_backend=pose_backend)
 
     detection_rate = detection.detection_rate
@@ -519,7 +662,11 @@ def analyze(
             f"{detection.frame_count} ({detection_rate:.1%})"
         )
 
-    contact_index, wrist_peak = detect_contact_index(detection.poses, dominant_hand=side)
+    contact_index, wrist_peak = detect_contact_index(
+        detection.poses,
+        dominant_hand=side,
+        min_wrist_confidence=min_joint_confidence,
+    )
     contact_frame, contact_joints, contact_width, contact_height = detection.poses[contact_index]
     _check_contact_confidence(
         contact_joints,
@@ -536,10 +683,12 @@ def analyze(
             dominant_hand=side,
         ).items()
     }
-    template = _TEMPLATES[template_name]
-    differences = [abs(angles[key] - value) for key, value in template.items()]
-    template_similarity = max(0.0, 100.0 - sum(differences) / len(differences) * 2.0)
-    technique_score = max(0.0, min(100.0, template_similarity))
+    faults, strengths, recommendations, template_similarity = evaluate_faults(
+        angles,
+        contact_frame=contact_frame,
+        reference=reference,
+    )
+    technique_score = template_similarity
     if wrist_peak > 0.08 and angles["knee_angle"] < 150:
         shot_type = "JUMP_SMASH"
     elif wrist_peak > 0.08:
@@ -555,4 +704,6 @@ def analyze(
         "detection_rate": round(detection_rate, 4), "contact_frame": contact_frame,
         "shot_type": shot_type, "angles": angles, "technique_score": round(technique_score, 1),
         "template": template_name, "template_similarity": round(template_similarity, 1),
+        "reference_label": reference.get("label", "demonstration reference"),
+        "faults": faults, "strengths": strengths, "recommendations": recommendations,
     }

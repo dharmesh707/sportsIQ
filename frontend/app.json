@@ -7,7 +7,7 @@
     "userInterfaceStyle": "dark",
     "scheme": "sportsiq",
     "splash": {
-      "backgroundColor": "#0E1512"
+      "backgroundColor": "#07090C"
     },
     "assetBundlePatterns": ["**/*"],
     "ios": {
@@ -17,19 +17,16 @@
     "android": {
       "package": "com.sportsiq.app",
       "permissions": [
-        "android.permission.health.READ_STEPS",
-        "android.permission.health.READ_HEART_RATE",
-        "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
-        "android.permission.health.READ_EXERCISE"
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "plugins": [
       [
-        "react-native-health-connect",
+        "expo-image-picker",
         {
-          "healthPermissions": {
-            "read": ["Steps", "HeartRate", "ActiveCaloriesBurned", "ExerciseSession"]
-          }
+          "cameraPermission": "Allow SportsIQ to record your badminton smash clip (up to 10 seconds).",
+          "photosPermission": "Allow SportsIQ to select a badminton smash video from your gallery."
         }
       ],
       [

@@ -5,7 +5,8 @@ import { Card, SectionLabel } from "@/components/Primitives";
 import { SportBadge } from "@/components/SportBadge";
 import { ScoreRing } from "@/components/ScoreRing";
 import { FaultCard } from "@/components/FaultCard";
-import { color, space, type } from "@/theme/tokens";
+import { CheckCircleIcon } from "@/components/Icons";
+import { color, radius, space, type } from "@/theme/tokens";
 import { formatActionLabel, formatMetricKey } from "@/utils/format";
 
 export function AnalysisResultView({ result }: { result: AnalysisResult }) {
@@ -21,21 +22,43 @@ export function AnalysisResultView({ result }: { result: AnalysisResult }) {
         <Text style={styles.actionLabel}>{formatActionLabel(result.actionLabel)}</Text>
       </View>
 
-      <Card style={styles.scoreCard}>
-        <ScoreRing score={result.overallScore} sublabel="OVERALL" />
+      <Card strong delay={40} style={styles.scoreCard}>
+        <ScoreRing score={result.overallScore} sublabel="SMASH SCORE" />
         <Text style={styles.comparison}>{result.professionalComparison}</Text>
       </Card>
 
-      {(metricEntries.length > 0 || jointEntries.length > 0) && (
+      {jointEntries.length > 0 && (
         <View>
-          <SectionLabel>METRICS</SectionLabel>
-          <Card style={styles.statGrid}>
-            {[...metricEntries, ...jointEntries].map(([key, value]) => (
-              <View key={key} style={styles.statCell}>
-                <Text style={styles.statValue}>
-                  {typeof value === "number" ? value.toFixed(1) : String(value)}
+          <SectionLabel>CONTACT ANGLES</SectionLabel>
+          <View style={styles.angleGrid}>
+            {jointEntries.map(([key, value], idx) => (
+              <Card key={key} delay={80 + idx * 45} style={styles.angleCell}>
+                <Text style={styles.angleValue}>
+                  {typeof value === "number" ? `${value.toFixed(1)}°` : String(value)}
                 </Text>
-                <Text style={styles.statLabel}>{formatMetricKey(key)}</Text>
+                <Text style={styles.angleLabel}>{formatMetricKey(key)}</Text>
+              </Card>
+            ))}
+          </View>
+        </View>
+      )}
+
+      {metricEntries.length > 0 && (
+        <View>
+          <SectionLabel>CAPTURE TELEMETRY</SectionLabel>
+          <Card delay={180} style={styles.telemetryGrid}>
+            {metricEntries.map(([key, value]) => (
+              <View key={key} style={styles.telemetryCell}>
+                <Text style={styles.telemetryValue}>
+                  {typeof value === "number"
+                    ? key === "detectionRate"
+                      ? `${Math.round(value * 100)}%`
+                      : Number.isInteger(value)
+                        ? String(value)
+                        : value.toFixed(1)
+                    : String(value)}
+                </Text>
+                <Text style={styles.telemetryLabel}>{formatMetricKey(key)}</Text>
               </View>
             ))}
           </Card>
@@ -44,12 +67,13 @@ export function AnalysisResultView({ result }: { result: AnalysisResult }) {
 
       {result.strengths.length > 0 && (
         <View>
-          <SectionLabel>STRENGTHS</SectionLabel>
-          <Card>
+          <SectionLabel>IN RANGE</SectionLabel>
+          <Card delay={220} style={{ gap: space.sm }}>
             {result.strengths.map((s, i) => (
-              <Text key={i} style={styles.listItemPositive}>
-                {"\u25CF"}  {s}
-              </Text>
+              <View key={i} style={styles.positiveRow}>
+                <CheckCircleIcon size={16} color={color.positive} />
+                <Text style={styles.listItemPositive}>{s}</Text>
+              </View>
             ))}
           </Card>
         </View>
@@ -57,7 +81,7 @@ export function AnalysisResultView({ result }: { result: AnalysisResult }) {
 
       {hardFaults.length > 0 && (
         <View>
-          <SectionLabel>{`HARD FAULTS (${hardFaults.length})`}</SectionLabel>
+          <SectionLabel>{`HARD FAULTS · ${hardFaults.length}`}</SectionLabel>
           <View style={{ gap: space.sm }}>
             {hardFaults.map((f, i) => (
               <FaultCard key={i} fault={f} />
@@ -68,7 +92,7 @@ export function AnalysisResultView({ result }: { result: AnalysisResult }) {
 
       {softFaults.length > 0 && (
         <View>
-          <SectionLabel>{`STYLE NOTES (${softFaults.length})`}</SectionLabel>
+          <SectionLabel>{`FORM NOTES · ${softFaults.length}`}</SectionLabel>
           <View style={{ gap: space.sm }}>
             {softFaults.map((f, i) => (
               <FaultCard key={i} fault={f} />
@@ -79,12 +103,15 @@ export function AnalysisResultView({ result }: { result: AnalysisResult }) {
 
       {result.recommendations.length > 0 && (
         <View>
-          <SectionLabel>RECOMMENDATIONS</SectionLabel>
-          <Card>
+          <SectionLabel>NEXT REP FOCUS</SectionLabel>
+          <Card delay={260} style={{ gap: space.md }}>
             {result.recommendations.map((r, i) => (
-              <Text key={i} style={styles.listItem}>
-                {i + 1}. {r}
-              </Text>
+              <View key={i} style={styles.recRow}>
+                <View style={styles.recIndex}>
+                  <Text style={styles.recIndexText}>{i + 1}</Text>
+                </View>
+                <Text style={styles.listItem}>{r}</Text>
+              </View>
             ))}
           </Card>
         </View>
@@ -95,13 +122,31 @@ export function AnalysisResultView({ result }: { result: AnalysisResult }) {
 
 const styles = StyleSheet.create({
   header: { gap: space.sm },
-  actionLabel: { ...type.h2, color: color.ink },
-  scoreCard: { alignItems: "center", paddingVertical: space.xl },
-  comparison: { ...type.body, color: color.inkMuted, textAlign: "center", marginTop: space.sm },
-  statGrid: { flexDirection: "row", flexWrap: "wrap", gap: space.lg },
-  statCell: { width: "42%", gap: 2 },
-  statValue: { ...type.h2, color: color.ink },
-  statLabel: { ...type.small, color: color.inkFaint },
-  listItem: { ...type.body, color: color.inkMuted, marginBottom: space.xs },
-  listItemPositive: { ...type.body, color: color.positive, marginBottom: space.xs },
+  actionLabel: { ...type.hero, color: color.ink },
+  scoreCard: { alignItems: "center", paddingVertical: space.xl + 4, gap: space.md },
+  comparison: { ...type.small, color: color.inkMuted, textAlign: "center", paddingHorizontal: space.sm },
+  angleGrid: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
+  angleCell: { width: "48.6%", paddingVertical: space.md + 4, paddingHorizontal: space.md, gap: 4 },
+  angleValue: { ...type.statLarge, color: color.ink },
+  angleLabel: { ...type.small, color: color.inkMuted },
+  telemetryGrid: { flexDirection: "row", flexWrap: "wrap", rowGap: space.md, columnGap: space.lg },
+  telemetryCell: { width: "42%", gap: 2 },
+  telemetryValue: { ...type.h2, color: color.ink, fontVariant: ["tabular-nums"] },
+  telemetryLabel: { ...type.small, color: color.inkFaint },
+  positiveRow: { flexDirection: "row", alignItems: "flex-start", gap: space.sm },
+  listItemPositive: { ...type.body, color: color.ink, flex: 1 },
+  recRow: { flexDirection: "row", alignItems: "flex-start", gap: space.md },
+  recIndex: {
+    width: 24,
+    height: 24,
+    borderRadius: radius.pill,
+    backgroundColor: color.accentSoft,
+    borderWidth: 1,
+    borderColor: color.accentBorder,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 1,
+  },
+  recIndexText: { ...type.smallMedium, color: color.accent, fontVariant: ["tabular-nums"] },
+  listItem: { ...type.body, color: color.inkMuted, flex: 1 },
 });

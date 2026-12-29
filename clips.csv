@@ -1,0 +1,16 @@
+﻿clip_id,url,start,end,handedness,permitted
+clip_01_mobilesport_rep1,https://www.youtube.com/watch?v=imqpIzlBXW0,00:00:00,00:00:03,right,true
+clip_02_mobilesport_rep2,https://www.youtube.com/watch?v=imqpIzlBXW0,00:00:03,00:00:06,right,true
+clip_03_mobilesport_rep3_slowmo,https://www.youtube.com/watch?v=imqpIzlBXW0,00:00:07,00:00:13,right,true
+clip_04_bi_power_std1,https://www.youtube.com/watch?v=H7kpZ9inc10,00:01:24,00:01:29,right,false
+clip_05_bi_power_std2_slowmo,https://www.youtube.com/watch?v=H7kpZ9inc10,00:01:29,00:01:36,right,false
+clip_06_bi_power_std3,https://www.youtube.com/watch?v=H7kpZ9inc10,00:01:37,00:01:41,right,false
+clip_07_bi_5types_std1,https://www.youtube.com/watch?v=cVpHq3pE9FA,00:01:02,00:01:07,right,false
+clip_08_bi_5types_std2,https://www.youtube.com/watch?v=cVpHq3pE9FA,00:01:07,00:01:10,right,false
+clip_09_bi_5types_std3_slowmo,https://www.youtube.com/watch?v=cVpHq3pE9FA,00:02:46,00:02:51,right,false
+clip_10_bi_5types_stick_slowmo,https://www.youtube.com/watch?v=cVpHq3pE9FA,00:02:55,00:03:00,right,false
+clip_11_bi_5types_jump_slowmo,https://www.youtube.com/watch?v=cVpHq3pE9FA,00:03:56,00:04:01,right,false
+clip_12_bi_jump_1,https://www.youtube.com/watch?v=Seony5Owsb8,00:00:56,00:00:59,right,false
+clip_13_bi_jump_2,https://www.youtube.com/watch?v=Seony5Owsb8,00:01:00,00:01:04,right,false
+clip_14_bi_jump_3,https://www.youtube.com/watch?v=Seony5Owsb8,00:03:43,00:03:47,right,false
+clip_15_bi_jump_4_slowmo,https://www.youtube.com/watch?v=Seony5Owsb8,00:03:48,00:03:56,right,false
